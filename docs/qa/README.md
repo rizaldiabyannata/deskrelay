@@ -1,6 +1,6 @@
 # Rencana verifikasi
 
-Semua skenario belum dijalankan. Salin [lembar bukti](../templates/bukti.md) per run. Bedakan Lulus, Gagal, Terblokir dan Belum diukur.
+Lihat [hasil awal H1](runs/2026-12-19-h1.md) dan [prosedur Sway](sway.md). Salin [lembar bukti](../templates/bukti.md) per run. Bedakan Lulus, Gagal, Terblokir dan Belum diukur.
 
 ## H1 · Keputusan awal
 

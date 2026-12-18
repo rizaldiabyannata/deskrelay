@@ -1,6 +1,6 @@
 # Backlog DeskRelay v0.1
 
-Urutan mengikuti dependensi dan target tujuh hari. Hari adalah sasaran, bukan estimasi durasi. Tabel ini adalah sumber status. CSV adalah snapshot untuk impor. Rincian pengujian ada di tiap PRD. Semua tiket masih dalam perencanaan.
+Urutan mengikuti dependensi dan target tujuh hari. Hari adalah sasaran, bukan estimasi durasi. Tabel ini adalah sumber status. CSV adalah snapshot untuk impor. Rincian pengujian ada di tiap PRD.
 
 **Mulai** dengan LD-101 dan LD-601 yang independen. NO-GO pada LD-302 menahan integrasi H2 dan seterusnya. Selesaikan perbaikan P0 sebelum P1. LD-1105 tetap bisa berjalan tanpa P1.
 
@@ -8,13 +8,21 @@ Urutan mengikuti dependensi dan target tujuh hari. Hari adalah sasaran, bukan es
 
 | ID | Prioritas | Tugas | PRD | Prasyarat | Status |
 |---|---|---|---|---|---|
-| <a id="ld-101"></a>LD-101 | P0 | Susun probe lingkungan Sway | [F01](features/F01.md) | - | Todo |
-| <a id="ld-102"></a>LD-102 | P0 | Periksa jalur media dan LAN | [F01](features/F01.md) | LD-101 | Todo |
-| <a id="ld-201"></a>LD-201 | P0 | Buat output uji dan catat identitasnya | [F02](features/F02.md) | LD-101 | Todo |
-| <a id="ld-202"></a>LD-202 | P0 | Buktikan pengembalian jendela secara manual | [F02](features/F02.md) | LD-201 | Todo |
-| <a id="ld-601"></a>LD-601 | P0 | Buat pola uji dua layar | [F06](features/F06.md) | - | Todo |
+| <a id="ld-101"></a>LD-101 | P0 | Susun probe lingkungan Sway | [F01](features/F01.md) | - | Blocked |
+| <a id="ld-102"></a>LD-102 | P0 | Periksa jalur media dan LAN | [F01](features/F01.md) | LD-101 | Review |
+| <a id="ld-201"></a>LD-201 | P0 | Buat output uji dan catat identitasnya | [F02](features/F02.md) | LD-101 | Blocked |
+| <a id="ld-202"></a>LD-202 | P0 | Buktikan pengembalian jendela secara manual | [F02](features/F02.md) | LD-201 | Blocked |
+| <a id="ld-601"></a>LD-601 | P0 | Buat pola uji dua layar | [F06](features/F06.md) | - | Done |
 | <a id="ld-301"></a>LD-301 | P0 | Uji pemilihan sumber pada Sway | [F03](features/F03.md) | LD-201 LD-601 | Todo |
 | <a id="ld-302"></a>LD-302 | P0 | Putuskan kelayakan host H1 | [F03](features/F03.md) | LD-301 LD-202 LD-102 | Todo |
+
+[Bukti H1](qa/runs/2026-12-19-h1.md) · [Prosedur fisik](qa/sway.md)
+
+- LD-101 terblokir karena sesi Sway tidak tersedia. Ulangi probe positif dan verifikasi backend pada host referensi.
+- LD-102 siap ditinjau untuk matriks kegagalan. Tunggu LD-101 sebelum menutup dependensi.
+- LD-201 menunggu LD-101 dan sesi Sway fisik untuk membuat output serta menyeret editor.
+- LD-202 menunggu output LD-201. Uji pengembalian editor sebelum dan sesudah capture.
+- LD-601 menyediakan [pola deterministik](../fixtures/README.md). Hasil ini tidak membuka gerbang H1.
 
 ## H2 · Media lokal
 
