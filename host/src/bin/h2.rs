@@ -1,5 +1,21 @@
 use gst::prelude::*;
-const SOURCE: &str = "appsrc name=raw is-live=true format=time do-timestamp=true max-buffers=2 max-bytes=0 leaky-type=downstream silent=false";
+const SOURCE: &str = "appsrc name=raw is-live=true format=time do-timestamp=true max-buffers=2 max-bytes=0 leaky-type=downstream";
+/// GStreamer 1.28 menambah `silent` dan `dropped` di appsrc. Versi lama (Ubuntu 24.04: 1.24) tetap
+/// menyiarkan, hanya tanpa penghitung drop.
+fn source() -> String {
+    let silent = gst::ElementFactory::make("appsrc")
+        .build()
+        .is_ok_and(|e| e.has_property("silent"));
+    if silent {
+        format!("{SOURCE} silent=false")
+    } else {
+        SOURCE.into()
+    }
+}
+fn dropped(src: &gst_app::AppSrc) -> Option<u64> {
+    src.has_property("dropped")
+        .then(|| src.property::<u64>("dropped"))
+}
 const VIDEO: &str = "videoconvert ! video/x-raw,format=I420 ! x264enc name=enc tune=zerolatency speed-preset=ultrafast bitrate=3000 key-int-max=120 bframes=0 ! video/x-h264,profile=constrained-baseline ! h264parse ! rtph264pay config-interval=-1 pt=96 aggregate-mode=zero-latency";
 use gst_webrtc::{WebRTCSDPType, WebRTCSessionDescription as Description};
 use std::{
@@ -206,7 +222,7 @@ fn stream(p: &gst::Pipeline, lan: Option<(String, String)>) -> Result<()> {
                     });
                 println!(
                     "sample {fps:.1} {} {max} {}",
-                    src.property::<u64>("dropped"),
+                    dropped(&src).map_or("-".into(), |d| d.to_string()),
                     rss.unwrap_or_default()
                 );
                 sample = (now, n);
@@ -219,7 +235,7 @@ fn stream(p: &gst::Pipeline, lan: Option<(String, String)>) -> Result<()> {
         }
         eprintln!(
             "x264enc H.264 software 720p target=60 frame={n} maks={max} drop={}",
-            src.property::<u64>("dropped")
+            dropped(&src).map_or("-".into(), |d| d.to_string())
         );
         Ok(())
     })();
@@ -231,9 +247,10 @@ fn stream(p: &gst::Pipeline, lan: Option<(String, String)>) -> Result<()> {
 }
 fn pipeline(video: &str) -> Result<gst::Pipeline> {
     let graph = format!(
-        "{SOURCE} ! video/x-raw,format=RGB,width=1280,height=720,framerate=60/1 ! \
+        "{} ! video/x-raw,format=RGB,width=1280,height=720,framerate=60/1 ! \
          {video} ! application/x-rtp,media=video,encoding-name=H264,payload=96,clock-rate=90000 ! \
-         webrtcbin name=rtc bundle-policy=max-bundle"
+         webrtcbin name=rtc bundle-policy=max-bundle",
+        source()
     );
     gst::parse::launch(&graph)?
         .downcast::<gst::Pipeline>()
@@ -287,7 +304,7 @@ mod tests {
     #[test]
     fn raw_queue_keeps_latest() {
         gst::init().unwrap();
-        let src = gst::parse::launch(SOURCE)
+        let src = gst::parse::launch(&source())
             .unwrap()
             .downcast::<gst_app::AppSrc>()
             .unwrap();
@@ -297,7 +314,10 @@ mod tests {
             src.push_buffer(b).unwrap();
             assert!(src.property::<u64>("current-level-buffers") <= 2)
         }
-        assert_eq!(src.property::<u64>("dropped"), 5);
+        // Antrean leaky tetap diuji lewat current-level-buffers di semua versi.
+        if let Some(n) = dropped(&src) {
+            assert_eq!(n, 5);
+        }
         let pipeline = gst::Pipeline::new();
         let sink = gst_app::AppSink::builder().sync(false).build();
         pipeline

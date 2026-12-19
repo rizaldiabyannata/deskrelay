@@ -16,7 +16,7 @@ pub struct Gate {
     invite: Option<(String, u64)>,
     pub peer: Option<std::net::SocketAddr>,
     live: bool,
-    sample: Option<(u64, f64, u64, u64, u64)>,
+    sample: Option<(u64, f64, Option<u64>, u64, u64)>,
     window: u64,
     attempts: u8,
     pub serial: u64,
@@ -117,7 +117,15 @@ impl Gate {
         self.decide(phase);
         true
     }
-    pub fn sample(&mut self, serial: u64, ms: u64, fps: f64, dropped: u64, depth: u64, rss: u64) {
+    pub fn sample(
+        &mut self,
+        serial: u64,
+        ms: u64,
+        fps: f64,
+        dropped: Option<u64>,
+        depth: u64,
+        rss: u64,
+    ) {
         if self.serial == serial && self.live && self.approved() {
             self.sample = Some((ms, fps, dropped, depth, rss));
         }
@@ -140,7 +148,7 @@ impl Gate {
         let sample = self
             .sample
             .filter(|(time, ..)| phase == "live" && ms.saturating_sub(*time) < 3000);
-        serde_json::json!({"saved":self.saved.is_some(),"known":self.known(),"canRemember":self.candidate.is_some() && !self.known(),"storageError":self.storage_error,"depth":sample.map(|v|v.3),"rssKiB":sample.map(|v|v.4).filter(|v|*v>0),"fps":sample.map(|v|v.1),"dropped":sample.map(|v|v.2),"phase":phase,"serial":self.serial,"code":invite.map(|(code,_)|code),
+        serde_json::json!({"saved":self.saved.is_some(),"known":self.known(),"canRemember":self.candidate.is_some() && !self.known(),"storageError":self.storage_error,"depth":sample.map(|v|v.3),"rssKiB":sample.map(|v|v.4).filter(|v|*v>0),"fps":sample.map(|v|v.1),"dropped":sample.and_then(|v|v.2),"phase":phase,"serial":self.serial,"code":invite.map(|(code,_)|code),
             "remaining":remaining,"peer":self.peer.filter(|_|self.busy() || self.deadline.is_some())})
     }
 
@@ -422,13 +430,16 @@ mod desktop_tests {
         assert!(!g.review(1, Phase::Denied));
         g.bind(vec![1]);
         assert!(g.live(1, 93000));
-        g.sample(1, 93000, 12.5, 3, 2, 4096);
-        g.sample(0, 93001, 1., 99, 1, 0);
+        g.sample(1, 93000, 12.5, Some(3), 2, 4096);
+        g.sample(0, 93001, 1., Some(99), 1, 0);
         assert_eq!(g.snapshot(93001)["depth"], 2);
         assert_eq!(g.snapshot(93001)["rssKiB"], 4096);
         assert_eq!(g.snapshot(93001)["fps"], 12.5);
         assert_eq!(g.snapshot(93001)["dropped"], 3);
         assert!(g.snapshot(96001)["fps"].is_null());
+        g.sample(1, 93002, 12.5, None, 2, 4096);
+        assert!(g.snapshot(93002)["dropped"].is_null());
+        assert_eq!(g.snapshot(93002)["fps"], 12.5);
         assert!(g.finish(1, true, 94000));
         assert!(g.snapshot(94000)["fps"].is_null());
         assert_eq!(g.snapshot(95000)["remaining"], 119);

@@ -301,7 +301,7 @@ function App() {
                   <p>
                     1280 × 720 · x264 software
                     <br />
-                    {view.fps == null ? "Masukan host tidak tersedia" : `Masukan host ${view.fps.toFixed(1)} fps · ${view.dropped} frame dibuang appsrc`}
+                    {view.fps == null ? "Masukan host tidak tersedia" : `Masukan host ${view.fps.toFixed(1)} fps · ${view.dropped ?? "—"} frame dibuang appsrc`}
                     <br />
                     Antrean raw maksimum teramati ·{" "}
                     {view.depth ?? "tidak tersedia"}

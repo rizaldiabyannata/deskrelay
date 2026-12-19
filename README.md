@@ -47,7 +47,7 @@ Unduh berkas dari halaman [Releases](https://github.com/rizaldiabyannata/deskrel
 
 ### Linux (x86_64)
 
-Butuh GStreamer 1.28 atau lebih baru, misalnya Ubuntu 26.04. Pasang dependensi runtime:
+Pasang dependensi runtime. Contoh untuk Ubuntu 24.04 ke atas:
 
 ```sh
 sudo apt install libwebkit2gtk-4.1-0 libayatana-appindicator3-1 \
@@ -103,7 +103,7 @@ Kursor pindah di tepi yang dipilih. **Ctrl + Shift + Alt + Super/Win** selalu me
 - GNOME masih eksperimental. Fokus jendela dan pemakaian dua perangkat fisik belum diverifikasi.
 - Kendali Bersama belum diuji dengan dua PC fisik maupun Windows. Latensi p95 belum diukur.
 - Firewall otomatis hanya mendukung firewalld di Linux dan Windows Firewall.
-- Siaran membutuhkan GStreamer 1.28 atau lebih baru. Di versi lebih lama, pipeline video gagal dibuat.
+- Penghitung frame dibuang membutuhkan GStreamer 1.28 atau lebih baru. Di versi lebih lama, siaran tetap berjalan dan nilainya tampil sebagai —.
 
 Status tiap fitur ada di [backlog](docs/BACKLOG.md) dan [pertanyaan terbuka](docs/open.md).
 

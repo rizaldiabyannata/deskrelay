@@ -188,8 +188,9 @@ async fn stream(
                     live=true;println!("Siaran aktif");}
                 Ok(Some(msg)) if msg.starts_with("sample ")=>{
                     let mut fields = msg[7..].split_whitespace();
+                    // Drop "-" berarti GStreamer < 1.28 tanpa penghitung; sampel lain tetap dipakai.
                     if let (Some(fps),Some(dropped),Some(depth),Some(rss))=(
-                        fields.next().and_then(|n| n.parse().ok()), fields.next().and_then(|n| n.parse().ok()),
+                        fields.next().and_then(|n| n.parse().ok()), fields.next().map(|n| n.parse().ok()),
                         fields.next().and_then(|n| n.parse().ok()), fields.next().and_then(|n| n.parse().ok())) {
                         host.gate.lock().unwrap().sample(serial,boot_ms(),fps,dropped,depth,rss);
                     }
