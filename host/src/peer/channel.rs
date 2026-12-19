@@ -50,10 +50,22 @@ impl From<rustls::Error> for Error {
 trait Io: Read + Write + Send {}
 impl<T: Read + Write + Send> Io for T {}
 
+/// Stream TLS milik kanal, beserta socket yang benar-benar dibacanya.
+trait Tls: Io {
+    fn sock(&self) -> &TcpStream;
+}
+impl<C> Tls for StreamOwned<C, TcpStream>
+where
+    Self: Io,
+{
+    fn sock(&self) -> &TcpStream {
+        &self.sock
+    }
+}
+
 /// Kanal terautentikasi. Frame JSON dengan panjang u16, maksimal 4096 byte.
 pub struct Channel {
-    io: Box<dyn Io>,
-    tcp: TcpStream,
+    io: Box<dyn Tls>,
     buf: Vec<u8>,
 }
 
@@ -80,8 +92,10 @@ impl Channel {
             self.buf.extend_from_slice(&chunk[..n]);
         }
     }
+    /// Socket yang dibaca TLS. Di Windows, opsi seperti batas waktu baca tidak berlaku bersama
+    /// untuk salinan `try_clone`, jadi batas waktu harus dipasang di socket ini sendiri.
     pub fn stream(&self) -> &TcpStream {
-        &self.tcp
+        self.io.sock()
     }
 }
 
@@ -310,7 +324,6 @@ pub fn accept(
     let name = discovery::name(name).ok_or(Error::Protocol)?;
     tcp.set_read_timeout(Some(HANDSHAKE))?;
     tcp.set_write_timeout(Some(HANDSHAKE))?;
-    let raw = tcp.try_clone()?;
     let mut tls = StreamOwned::new(ServerConnection::new(config)?, tcp);
     while tls.conn.is_handshaking() {
         tls.conn.complete_io(&mut tls.sock)?;
@@ -349,7 +362,6 @@ pub fn accept(
     Ok((
         Channel {
             io: Box::new(tls),
-            tcp: raw,
             buf: Vec::new(),
         },
         joiner?,
@@ -366,7 +378,6 @@ pub fn connect(
     let name = discovery::name(name).ok_or(Error::Protocol)?;
     tcp.set_read_timeout(Some(HANDSHAKE))?;
     tcp.set_write_timeout(Some(HANDSHAKE))?;
-    let raw = tcp.try_clone()?;
     let server = ServerName::try_from("deskrelay-peer").map_err(|_| Error::Protocol)?;
     let mut tls = StreamOwned::new(ClientConnection::new(config, server)?, tcp);
     while tls.conn.is_handshaking() {
@@ -393,7 +404,6 @@ pub fn connect(
     Ok((
         Channel {
             io: Box::new(tls),
-            tcp: raw,
             buf: Vec::new(),
         },
         owner,
