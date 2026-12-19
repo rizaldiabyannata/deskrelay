@@ -27,3 +27,25 @@ Rancangan awal untuk [PRD induk](product/PRD-v0.1.md) §5–6. Nama event dan fi
 | Ada output | Recover | Hentikan media, pulihkan jendela, verifikasi, lalu Idle. Jika verifikasi gagal, tahan status pemulihan dan tampilkan panduan |
 
 Pisahkan status transport, otorisasi dan keberadaan output. Callback generasi lama tidak boleh mengubah sesi baru. Baca [usulan urutan event](decisions/ADR-05.md). Penutupan browser yang tidak terkonfirmasi diperlakukan sebagai gangguan, tanpa menebak penyebab.
+
+[Keputusan H4](decisions/ADR-11.md) menerapkan nomor generasi per koneksi, bukti kepemilikan kunci tab dan tenggat Parked. Perintah lokal `deskrelay recover` menunggu sesi berhenti dan mengambil alih kunci jurnal sebelum memindahkan jendela.
+
+## Host desktop H4.5
+
+[ADR-12](decisions/ADR-12.md) menghubungkan [F15](features/F15.md) ke Gate H3–H4. Tauri meneruskan aksi yang dikenal lewat kanal privat. Status Live host mengikuti transport, sedangkan viewer menunggu decode. Proses media mengirim sampel lokal lewat stdout internal ke transport. Pesan sampel dikonsumsi sebelum penerusan sinyal WSS. Cabut menghapus izin dan mempertahankan listener. Stop menutup listener. Pulihkan memverifikasi tujuan dan memindahkan jendela sebelum melepas output.
+
+## Host GNOME H4.6
+
+[ADR-13](decisions/ADR-13.md) menambahkan adapter proses lokal untuk sesi Mutter. Jalur GNOME hanya tersedia dari desktop. Kamera, monitor fisik dan sumber PipeWire bawaan tidak boleh menjadi pengganti. Pemulihan memeriksa inventaris monitor. Fokus jendela memerlukan verifikasi perangkat tersendiri.
+
+## TLS desktop H4.7
+
+[ADR-14](decisions/ADR-14.md) menempatkan pemilihan IP dan pembuatan sertifikat sementara di desktop. CLI tetap menerima pasangan PEM. Penerima memverifikasi identitas host sebelum pairing.
+
+## Firewall desktop dan diagnostik H5
+
+[ADR-15](decisions/ADR-15.md) mengikat aturan runtime firewalld ke proses listener. Akses video tetap memerlukan pairing dan izin. Pesan internal sample memuat fps masukan, drop raw, kedalaman maksimum teramati dan RSS proses media dalam KiB. Host menyembunyikan sampel berusia tiga detik. Viewer menghitung selisih penghitung WebRTC per aliran dan RTT pasangan ICE terpilih menurut [ADR-06](decisions/ADR-06.md).
+
+[ADR-16](decisions/ADR-16.md) memisahkan identitas browser tersimpan dari kunci pemulihan tab. Keduanya tidak menggantikan izin host pada sesi baru.
+
+[ADR-17](decisions/ADR-17.md) mengatur indikator performa host dan viewer. Keduanya memakai sampel lokal tanpa mengubah protokol atau ekspor.

@@ -1,5 +1,6 @@
 mod display;
 mod media;
+mod recover;
 use std::process::ExitCode;
 fn read(path: &str) -> Result<serde_json::Value, String> {
     let bytes = std::fs::read(path).map_err(|_| "Inventaris tidak terbaca")?;
@@ -8,6 +9,8 @@ fn read(path: &str) -> Result<serde_json::Value, String> {
 fn run() -> Result<(), String> {
     let args: Vec<_> = std::env::args().skip(1).collect();
     match args.as_slice() {
+        [cmd] if cmd == "recover" => recover::run(false)?,
+        [cmd, flag] if cmd == "recover" && flag == "--button" => recover::run(true)?,
         [cmd] if cmd == "probe" => println!("{}", display::probe()?),
         [cmd, port] if cmd == "media" => println!(
             "{}",
@@ -23,7 +26,10 @@ fn run() -> Result<(), String> {
                 "Layout sesuai untuk {name}. Periksa kepemilikan dan lokasi editor secara manual."
             );
         }
-        _ => return Err("Gunakan deskrelay probe | media PORT | audit AWAL AKTIF [AKHIR]".into()),
+        _ => return Err(
+            "Gunakan deskrelay recover [--button] | probe | media PORT | audit AWAL AKTIF [AKHIR]"
+                .into(),
+        ),
     }
     Ok(())
 }

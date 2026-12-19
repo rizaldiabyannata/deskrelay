@@ -5,7 +5,10 @@ import csv
 
 root = Path(__file__).resolve().parents[1]
 docs = root / "docs"
-pages = list(root.rglob("*.md"))
+pages = [
+    page for page in root.rglob("*.md")
+    if not {".git", "target", "node_modules"}.intersection(page.relative_to(root).parts)
+]
 for page in pages:
     for link in re.findall(r'\]\(([^)]+)\)', page.read_text(encoding="utf8")):
         if "://" in link:

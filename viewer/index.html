@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DeskRelay · Uji lokal</title>
+<style>
+  body {margin:0;background:#080b0f;color:white;font:15px system-ui}
+  main {display:grid;place-items:center;height:100dvh;background:black}
+  video {width:min(100vw, 177.77777778dvh);aspect-ratio:16/9;object-fit:contain}
+  footer {position:absolute;bottom:16px;display:flex;align-items:center;gap:20px;
+          padding:8px 8px 8px 16px;border-radius:10px;background:#101820ef}
+  button {background:#c0f2df;color:#101820;border:none;border-radius:6px;
+          padding:10px 14px;font:inherit;cursor:pointer}
+</style>
+<main>
+  <video autoplay muted playsinline></video>
+  <footer>
+    <strong>DeskRelay</strong>
+    <output>Menunggu pola lokal…</output>
+    <button type="button">Layar penuh</button>
+  </footer>
+</main>
+<script src="player.js"></script>
+<script src="connection.js"></script>
+</html>

@@ -1,2 +1,9 @@
 /target/
 .env
+
+/viewer/node_modules/
+
+/desktop/target/
+/desktop/node_modules/
+/desktop/dist/
+/desktop/gen/

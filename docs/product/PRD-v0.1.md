@@ -143,6 +143,9 @@ Angka di bawah adalah **target**, bukan hasil. Catat versi OS, compositor, GPU/e
 
 - **H4 · Monitor Tetap.** Implementasikan park, reconnect, stop, dan recover. Buat tes state otomatis. Uji satu putus jaringan sungguhan.
 
+- **H4.5 · [Host desktop](../features/F15.md).** Buka dari menu Sway dan kelola siaran, izin dan pemulihan tanpa terminal. Viewer tetap di browser.
+- **H4.6 · [Native GNOME Host](../features/F15.md).** Uji layar virtual di sesi GNOME Wayland sesuai [ADR-13](../decisions/ADR-13.md). Dukungan eksperimental ini tidak mengubah gerbang perangkat MVP.
+
 - **H5 · Kinerja.** Tambah panel diagnostik dan benchmark terulang. Profilkan bottleneck sebelum memilih optimasi. Jika 720p60 belum nyaman, fokus ke penyebabnya; jangan menambah 1080p.
 
 - **H6 · Fitur unggulan.** Jika P0 sudah lulus, buat Alih Penerima dengan satu viewer aktif. Jika P0 belum lulus, perbaiki recover, pairing, atau frame drop terlebih dahulu. Profil Kerja/Gerak hanya jika tersisa waktu.

@@ -2,6 +2,20 @@
 
 Lihat [hasil awal H1](runs/2026-12-19-h1.md) dan [prosedur Sway](sway.md). Salin [lembar bukti](../templates/bukti.md) per run. Bedakan Lulus, Gagal, Terblokir dan Belum diukur.
 
+[Prosedur pairing H3](lan.md) · [Hasil H3 dan matriks OS](runs/2026-12-19-h3.md)
+
+[Prosedur H4](continuity.md) · [Hasil H4](runs/2026-12-19-h4.md)
+
+[Bukti dan pengujian desktop H4.5](runs/2026-12-19-h45.md)
+
+[Host GNOME H4.6](runs/2026-12-19-h46.md)
+
+[Mulai otomatis H4.7](runs/2026-12-19-h47.md)
+
+[Checklist Windows F16](windows.md) · [Bukti LD-1604](runs/2026-12-19-ld1604.md)
+
+[Bukti LD-1605](runs/2026-12-19-ld1605.md)
+
 ## H1 · Keputusan awal
 
 Gunakan sesi Sway fisik dengan jendela uji tanpa data pribadi. Catat output, posisi, mode dan workspace awal. Buat satu output, seret editor, periksa pola B di frame lokal dan pastikan pola A tidak muncul. Kembalikan editor ke workspace fisik, nonaktifkan hanya output uji dan bandingkan dengan inventaris awal. Jika salah satu langkah gagal, catat NO-GO dan ulangi pada backend yang sesuai. Jangan lanjutkan streaming layar nyata.
@@ -31,3 +45,5 @@ Gunakan sesi Sway fisik dengan jendela uji tanpa data pribadi. Catat output, pos
 Jika recover tidak terverifikasi, periksa daftar output serta workspace Sway, fokuskan workspace editor lewat pemilih workspace, lalu pindahkan workspace ke output fisik melalui konfigurasi Sway setempat. Pastikan editor bisa difokuskan. Hindari menonaktifkan display yang ambigu. Validasi langkah spesifik pada mesin H1 sebelum menerbitkan panduan pengguna.
 
 LD-1104 menilai bukti AT-01 hingga AT-07 tanpa mensyaratkan P1. Catat target performa yang terlewat dan sumbatan. Jangan klaim angka yang belum terbukti. Saat keamanan LAN belum lolos, batasi sebagai prototipe lab. Untuk H7, verifikasi instalasi bersih, daftar komponen dan lisensi, matriks host/viewer, keterbatasan serta demo drag → gangguan → reconnect → recover. Tambahkan alih hanya setelah kedua tiket F12 lulus. Jangan menerbitkan paket dari pekerjaan dokumentasi ini.
+
+[Firewall sesi, panel diagnostik dan uji bandwidth H5](runs/2026-12-19-h48-h5.md)

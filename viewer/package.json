@@ -1,0 +1,6 @@
+{
+  "name": "deskrelay-local",
+  "private": true,
+  "scripts": {"test":"bash run.sh --test", "start":"bash run.sh"},
+  "dependencies":{"playwright-core":"1.59.1"}
+}
