@@ -1,95 +1,136 @@
-# DeskRelay · Rencana implementasi v0.1
+<p align="center">
+  <img src="docs/assets/logo.svg" width="128" height="128" alt="Logo DeskRelay">
+</p>
 
-Monitor kedua untuk host Rust di Linux Sway atau GNOME Wayland eksperimental dan penerima Chrome/Chromium desktop melalui LAN. Tahap H1 menyediakan CLI pemeriksaan dan pola sintetis. H2 mengalirkan pola sintetis ke Chrome lokal. H3 menyediakan pairing dan siaran LAN untuk lab dengan persetujuan host.
+<h1 align="center">DeskRelay</h1>
 
-## Jalankan dari akar repo
+<p align="center">
+  Jadikan HP, tablet atau laptop sebagai monitor kedua lewat Wi-Fi rumah, cukup dengan browser.<br>
+  <em>Use a phone, tablet or laptop as a second monitor over your LAN, from a browser.</em>
+</p>
 
-Gunakan Rust edisi 2024 dan Node.js 22 untuk tes pola.
+<p align="center">
+  <a href="https://github.com/rizaldiabyannata/deskrelay/actions/workflows/ci.yml"><img src="https://github.com/rizaldiabyannata/deskrelay/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/status-0.1%20alpha-orange" alt="Status 0.1 alpha">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/lisensi-MIT-blue" alt="Lisensi MIT"></a>
+</p>
+
+> **0.1 alpha.** DeskRelay masih dalam tahap uji dan dibuat untuk lab serta pemakaian pribadi di LAN tepercaya. Beberapa jalur belum diuji di perangkat fisik. Lihat [batas yang diketahui](#batas-yang-diketahui) sebelum memakainya.
+
+## Fitur
+
+- **Monitor kedua lewat browser.** Host Linux membuat layar virtual, lalu mengalirkannya lewat WebRTC ke Chrome atau Chromium di perangkat lain. Penerima tidak perlu memasang aplikasi.
+- **Pairing aman.**
+  - Kode enam angka berlaku 90 detik.
+  - Host harus menyetujui setiap perangkat.
+  - Sertifikat sesi dibuat otomatis.
+  - Firewall dibuka hanya selama siaran dan hanya untuk subnet LAN.
+- **Tahan putus.** Tab yang sama tersambung ulang selama 120 detik. Ada tombol **Pulihkan jendela** untuk mengembalikan jendela ke monitor fisik.
+- **Aplikasi desktop.** Panel Tauri dengan tray, QR, diagnostik dan indikator performa.
+- **Kendali Bersama (pratinjau).** Satu keyboard, mouse dan clipboard teks untuk dua PC, Linux GNOME ↔ Windows. Tiap PC merender layarnya sendiri. Lihat [F16](docs/features/F16.md).
+
+## Dukungan platform
+
+| Peran | Platform | Status |
+|---|---|---|
+| Host monitor kedua | Ubuntu dengan Sway | Diuji di lab |
+| Host monitor kedua | Ubuntu dengan GNOME Wayland (Mutter, PipeWire) | Eksperimental |
+| Penerima | Chrome/Chromium desktop dan Android | Diuji di lab, uji HP fisik masih terbatas |
+| Kendali Bersama | Ubuntu GNOME 46+ | Belum diuji di dua PC fisik |
+| Kendali Bersama | Windows 10/11 | Dibangun di CI, belum diuji di perangkat |
+
+Monitor kedua di Windows belum tersedia karena membutuhkan driver layar virtual (IDD).
+
+## Pasang
+
+Unduh berkas dari halaman [Releases](https://github.com/rizaldiabyannata/deskrelay/releases) dan cocokkan dengan `SHA256SUMS`.
+
+### Linux (x86_64)
+
+Pasang dependensi runtime. Contoh untuk Ubuntu 24.04 ke atas:
 
 ```sh
-cargo test --locked
-node --test fixtures/pattern.test.cjs
-cargo run -- probe
-cargo run -- media 0
+sudo apt install libwebkit2gtk-4.1-0 libayatana-appindicator3-1 \
+  gstreamer1.0-plugins-{base,good,bad,ugly} gstreamer1.0-nice gstreamer1.0-pipewire \
+  python3-dbus python3-gi gir1.2-gstreamer-1.0 pipewire-bin openssl qrencode zenity libglib2.0-bin
+# Hanya untuk mode Sway:
+sudo apt install sway grim
 ```
 
-Probe memerlukan Sway dan swaymsg. Pemeriksaan media memakai gst-inspect-1.0 serta port loopback sementara. Keduanya memakai GNU timeout. Lihat [prosedur audit](docs/qa/sway.md), [pola dua layar](fixtures/README.md) dan [hasil H1](docs/qa/runs/2026-12-19-h1.md).
-
-## Jalankan H2 di Ubuntu
-
-Gunakan terminal desktop biasa. Sesi Sway tambahan tidak perlu dibuka. Siapkan Chrome dengan H.264 (jalur bawaan /usr/bin/google-chrome, dapat diubah melalui CHROME_BIN), Python 3, npm, iproute2, util-linux dengan user namespace aktif, sway, foot, grim dan pkg-config. Gunakan GStreamer 1.28 atau lebih baru untuk penghitung drop. Paket Ubuntu yang diperlukan mencakup libgstreamer1.0-dev, libgstreamer-plugins-base1.0-dev, libgstreamer-plugins-bad1.0-dev, liborc-0.4-dev, gstreamer1.0-plugins-{base,good,bad,ugly} dan gstreamer1.0-nice.
+Lalu ekstrak dan pasang ke direktori pengguna. Tidak perlu root.
 
 ```sh
-bash scripts/h2-build.sh --check
-npm ci --prefix viewer
-npm test --prefix viewer
-npm start --prefix viewer
+tar xzf deskrelay-*-linux-x86_64.tar.gz
+bash deskrelay-*-linux-x86_64/install.sh
 ```
 
-Perintah terakhir membuka viewer interaktif. Tutup jendela untuk berhenti. Setiap sesi memakai Sway headless sementara, tanpa akses ke output desktop utama. Skrip juga mengenali dependensi lokal yang diekstrak di target/h2/usr pada mesin uji. Setelah membersihkan target, gunakan paket pengembangan sistem dan bangun ulang. Lihat [bukti dan batas H2](docs/qa/runs/2026-12-19-h2.md).
+Buka **DeskRelay** dari menu aplikasi. Untuk mencopot, hapus `~/.local/share/deskrelay` dan `~/.local/share/applications/id.deskrelay.host.desktop`.
 
-## Uji H3 dari Ubuntu
+### Windows 10/11
 
-Gunakan [panduan trust dan uji H3](docs/qa/lan.md) untuk prasyarat tambahan dan pengujian dua perangkat. Setelah dependensi viewer tersedia, jalankan tes otomatis terisolasi berikut.
+Jalankan `DeskRelay_*_x64-setup.exe`. Installer belum ditandatangani, jadi SmartScreen akan memperingatkan. Versi Windows hanya berisi Kendali Bersama. Saat aplikasi dicopot, aturan firewall `DeskRelay-*` yang tersisa ikut dihapus.
+
+## Cara pakai
+
+### HP sebagai monitor kedua
+
+1. Hubungkan host dan perangkat kedua ke jaringan lokal yang sama.
+2. Di DeskRelay, pilih **Mulai siaran**. Setujui izin firewall Ubuntu bila diminta.
+3. Buka alamat atau QR yang tampil di Chrome perangkat kedua.
+   - Bila Chrome memperingatkan soal sertifikat, cocokkan SHA-256 dengan **Cek sertifikat** di host.
+   - Bila nilainya berbeda, hentikan koneksi.
+4. Masukkan enam angka dalam 90 detik.
+   - Centang **Ingat perangkat ini** untuk HP pribadi.
+   - Cocokkan alamat perangkat di host, lalu pilih **Izinkan**.
+5. Pindahkan hanya jendela yang ingin dibagikan ke layar virtual.
+   - Di HP, pilih **Layar penuh** dan posisikan mendatar.
+   - **Hentikan siaran** menutup akses.
+   - **Pulihkan jendela** mengembalikan jendela ke monitor fisik.
+
+Di GNOME, layar virtual berukuran 1280 × 720 dan GNOME sendiri yang mengatur penempatan jendela. Panduan lengkap: [pairing dan trust](docs/qa/lan.md), [kontinuitas](docs/qa/continuity.md), [GNOME](docs/qa/runs/2026-12-19-h46.md).
+
+### Kendali Bersama dua PC
+
+1. Di PC pertama, pilih posisi PC lain, lalu pilih **Tawarkan kode**.
+2. Di PC kedua, pilih **Cari PC** lalu masukkan kodenya.
+3. Setujui di kedua PC.
+
+Kursor pindah di tepi yang dipilih. **Ctrl + Shift + Alt + Super/Win** selalu mengembalikan input ke PC lokal. Lihat [panduan editing dua PC](docs/panduan/editing-dua-pc.md).
+
+## <a id="batas-yang-diketahui"></a>Batas yang diketahui
+
+- Hanya untuk LAN privat. Tidak ada relay internet.
+- GNOME masih eksperimental. Fokus jendela dan pemakaian dua perangkat fisik belum diverifikasi.
+- Kendali Bersama belum diuji dengan dua PC fisik maupun Windows. Latensi p95 belum diukur.
+- Firewall otomatis hanya mendukung firewalld di Linux dan Windows Firewall.
+- Penghitung drop membutuhkan GStreamer 1.28 atau lebih baru.
+
+Status tiap fitur ada di [backlog](docs/BACKLOG.md) dan [pertanyaan terbuka](docs/open.md).
+
+## <a id="bangun-dari-sumber"></a>Bangun dari sumber
+
+Butuh Rust stable (edisi 2024), Node.js 22.12+ dan header pengembangan berikut. Contoh untuk Ubuntu:
 
 ```sh
-bash scripts/h3-build.sh
-python3 -B -m unittest discover scripts/h3
-bash scripts/h3-test.sh
+sudo apt install build-essential pkg-config libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev \
+  libgstreamer-plugins-bad1.0-dev libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev
+bash scripts/desktop-install.sh      # build debug lalu pasang ke ~/.local/share/deskrelay
+bash scripts/package-linux.sh        # tarball rilis di target/package/
 ```
 
-Lihat [hasil H3](docs/qa/runs/2026-12-19-h3.md). Windows dan keterbacaan teks dua perangkat masih perlu diverifikasi.
+Untuk Windows, jalankan `npm ci && npm run build && npx tauri build` di folder `desktop`. Tes, lab terisolasi dan aturan kontribusi ada di [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Mulai di sini
+## Struktur repo
 
-1. Baca [aturan agen](AGENTS.md) dan [peta PRD](docs/README.md).
-2. Buka [backlog](docs/BACKLOG.md). Lanjutkan ke [uji Sway](docs/qa/README.md) sebelum integrasi.
-3. Jalankan `python3 scripts/check_docs.py` dari akar repo. Untuk papan tugas eksternal, impor [CSV](docs/backlog.csv) dengan ID sebagai kunci unik dan dependensi dipisahkan spasi.
-
-## Struktur kerja
-
-| Lokasi | Tanggung jawab |
+| Lokasi | Isi |
 |---|---|
-| [host](host/AGENTS.md) | Adapter display dan capture, sesi Rust, media, signaling, metrik dan CLI |
-| [viewer](viewer/AGENTS.md) | Pairing, pemutar browser, status dan panel |
-| [fixtures](fixtures/AGENTS.md) | Sumber sintetis, jam dan gangguan deterministik |
-| [bench](bench/AGENTS.md) | Skenario, pengukuran dan laporan per konfigurasi |
-| [docs](docs/README.md) | Sumber produk, PRD fitur, keputusan, risiko dan QA |
-| [templates](docs/templates/README.md) | Format PRD, keputusan, bukti dan serah terima |
+| [host](host/AGENTS.md) | Inti Rust: output virtual, capture, media GStreamer, pairing LAN, sesi dan modul Kendali Bersama |
+| `desktop` | Aplikasi Tauri (React) untuk Linux dan Windows |
+| [viewer](viewer/AGENTS.md) | Halaman penerima browser dan tes Playwright |
+| [fixtures](fixtures/README.md) | Pola sintetis dua layar |
+| `scripts` | Build, lab terisolasi, firewall sementara dan pemasang |
+| [docs](docs/README.md) | PRD, keputusan (ADR), backlog dan bukti QA |
 
-Jika digabungkan ke repo lama, bandingkan petunjuk agen yang sudah ada sebelum menggabungkan isinya. Pertahankan riwayat keputusan.
+## Lisensi
 
-## H4 · Kontinuitas sesi
-
-Tab yang disetujui dapat tersambung ulang selama 120 detik. Ketik `stop` di host untuk mencabut izin sambil mempertahankan output. Dari terminal lain dalam sesi Sway yang sama, jalankan `target/debug/deskrelay recover` atau tambahkan `--button` untuk dialog Zenity. Lihat [prosedur H4](docs/qa/continuity.md) dan [hasil uji](docs/qa/runs/2026-12-19-h4.md).
-
-## H4.5 · Aplikasi desktop Linux
-
-Siapkan dependensi H2–H3, Node.js 22.12+, Rust, WebKitGTK 4.1 dan GTK 3 beserta header, libayatana-appindicator3, gdbus, qrencode, Zenity dan OpenSSL. Jalankan sekali dari akar repo.
-
-```sh
-bash scripts/desktop-install.sh
-```
-
-Pemasang lokal membangun profil pengembangan dan menyalin aplikasi ke direktori data pengguna. Buka **DeskRelay** di menu aplikasi dalam sesi Sway atau GNOME Wayland.
-
-1. Hubungkan host dan HP atau laptop kedua ke jaringan lokal yang sama. Gunakan konten sintetis di lab. DeskRelay memilih IP privat dan membuat sertifikat otomatis. Buka **Jaringan dan sertifikat** hanya untuk mengganti jaringan atau memakai [PEM tepercaya](docs/qa/lan.md).
-2. Pilih **Mulai siaran**. Buka alamat yang tampil di Chrome perangkat kedua. Jika Chrome memperingatkan tentang sertifikat, cocokkan SHA-256 sertifikat dengan nilai di **Cek sertifikat** pada host. Jika berbeda atau tidak dapat diperiksa, hentikan koneksi. Masukkan enam angka dalam 90 detik. Untuk HP pribadi, centang **Ingat perangkat ini** sebelum memilih **Hubungkan**. Cocokkan alamat perangkat di laptop lalu pilih **Izinkan dan ingat HP**. Untuk sekali pakai pilih **Izinkan**.
-3. Jika koneksi terputus, pertahankan tab yang sama dan pulihkan jaringan dalam 120 detik. Pilih **Hentikan siaran** untuk menutup listener dan menyimpan pasangan. Pada siaran berikutnya, buka alamat yang sama di profil Chrome yang sama, pilih **Hubungkan tanpa kode** lalu **Izinkan** di laptop. **Cabut akses** melupakan HP yang dikenali. Untuk menghapus pasangan saat menunggu, pilih **Lupakan HP**. Hanya satu HP dapat disimpan. Lihat [ADR-16](docs/decisions/ADR-16.md).
-4. Di Sway, **Pulihkan jendela** mengembalikan jendela ke monitor awal dan melepas output terverifikasi. Di Sway, menutup aplikasi mempertahankan output agar jendela dapat dipulihkan saat dibuka lagi. Tray tersedia jika ada StatusNotifierWatcher saat peluncuran.
-
-Lihat [bukti dan batas uji desktop](docs/qa/runs/2026-12-19-h45.md).
-
-## H4.6 · GNOME Wayland eksperimental
-
-[Bukti dan batas pengujian GNOME](docs/qa/runs/2026-12-19-h46.md)
-
-Buka **DeskRelay** langsung dari menu GNOME. Periksa label **GNOME · Eksperimental** lalu ikuti langkah LAN di atas. Gunakan GNOME Shell dengan Mutter RecordVirtual, PipeWire, WirePlumber, pw-dump, python3-dbus, python3-gi, gir1.2-gstreamer-1.0 dan gstreamer1.0-pipewire. Versi lab memakai GNOME Shell 50.1. Pengujian lab juga memerlukan GTK 3 untuk pola sintetis.
-
-Saat memilih **Mulai siaran**, GNOME membuat layar virtual 1280 × 720. Pindahkan hanya jendela yang ingin dibagikan ke sana. **Hentikan siaran** mempertahankan layar. **Pulihkan jendela** atau **Keluar** melepas layar. GNOME mengatur penempatan jendela. Jika monitor berubah saat aktif, periksa tata letak sebelum memulai lagi. Fokus jendela dan koneksi dua perangkat belum diverifikasi di GNOME fisik.
-
-## H4.8 dan H5 · HP sebagai layar kedua
-
-Saat **Mulai siaran**, DeskRelay desktop meminta izin Ubuntu bila perlu. Pada sistem dengan systemd dan firewalld aktif, hanya TCP 8443 dari subnet LAN ke IP terpilih yang ditambahkan sementara. **Hentikan siaran** atau **Keluar** menutup listener dan memicu penghapusan aturan. **Cabut akses** tetap menyediakan listener untuk undangan berikutnya. Jika jaringan berubah atau firewalld dimuat ulang, hentikan lalu mulai lagi. Firewall lain belum dikelola otomatis.
-
-Di HP, pilih **Layar penuh** dan posisikan mendatar. Ketuk video untuk mengembalikan tombol. Ketuk **Performa** untuk menampilkan atau menyembunyikan indikator di kiri atas. FPS video mengukur kelancaran decode, RTT jaringan mengukur waktu pulang-pergi dan buffer video mengukur waktu tunggu sebelum decode. Tanda — berarti data belum tersedia. Di laptop, gunakan **Pengaturan video → Performa host** untuk menampilkan FPS masuk, frame dibuang dan RAM video. Pilihan kedua layar disimpan terpisah. Buka **Diagnostik** untuk melihat fps decode, RTT, dan estimasi buffer. **Diagnostik host** menunjukkan data antrean dan memori proses video. Salin JSON lokal bila perlu. Lihat [bukti pengujian](docs/qa/runs/2026-12-19-h48-h5.md).
+[MIT](LICENSE) © 2026 Rizaldi Abyannata.

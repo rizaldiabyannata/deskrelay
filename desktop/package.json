@@ -1,21 +1,23 @@
 {
   "name": "deskrelay-desktop",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "build": "tsc --noEmit && vite build"
   },
   "dependencies": {
     "@tauri-apps/api": "^2",
+    "lucide-react": "^0.577.0",
     "react": "^19",
-    "react-dom": "^19",
-    "lucide-react": "^0.577.0"
+    "react-dom": "^19"
   },
   "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "prettier": "^3",
     "typescript": "^5",
-    "vite": "^7",
-    "prettier": "^3"
+    "vite": "^7"
   }
 }
